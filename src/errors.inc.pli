@@ -1,0 +1,34 @@
+/*********************************************************************
+ * ERRORS.INC.PLI                                                      *
+ *                                                                     *
+ * Return-code constants and the shared MZN_ERROR structure used by    *
+ * every mezzanix module to surface deterministic error states up to   *
+ * the MZNMAIN driver.                                                 *
+ *                                                                     *
+ * Severity model:                                                     *
+ *   0  - OK                                                           *
+ *   4  - WARNING (job continues, flagged in trustee report)           *
+ *   8  - ERROR   (current step abandoned, batch continues)            *
+ *  12  - SEVERE  (LE condition raised, batch aborts after audit)      *
+ *********************************************************************/
+
+  DCL MZN_OK         FIXED BIN(15) STATIC INIT( 0);
+  DCL MZN_WARN       FIXED BIN(15) STATIC INIT( 4);
+  DCL MZN_ERR        FIXED BIN(15) STATIC INIT( 8);
+  DCL MZN_FATAL      FIXED BIN(15) STATIC INIT(12);
+
+  /* ---- numeric reason codes ------------------------------------- */
+  DCL E_TAPE_PARSE       FIXED BIN(15) STATIC INIT(1001);
+  DCL E_TAPE_BALANCE     FIXED BIN(15) STATIC INIT(1002);
+  DCL E_DATE_BAD         FIXED BIN(15) STATIC INIT(1101);
+  DCL E_FX_NO_RATE       FIXED BIN(15) STATIC INIT(1201);
+  DCL E_OC_NEG           FIXED BIN(15) STATIC INIT(1301);
+  DCL E_WAT_OVERDRAW     FIXED BIN(15) STATIC INIT(1401);
+  DCL E_REINV_STATE      FIXED BIN(15) STATIC INIT(1501);
+  DCL E_GL_UNBAL         FIXED BIN(15) STATIC INIT(1601);
+
+  DCL 1 MZN_ERROR EXTERNAL,
+        2 SEVERITY        FIXED BIN(15),
+        2 REASON_CD       FIXED BIN(15),
+        2 MODULE          CHAR(8),
+        2 MSG             CHAR(120) VARYING;

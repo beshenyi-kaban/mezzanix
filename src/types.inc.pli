@@ -1,0 +1,89 @@
+/*********************************************************************
+ * TYPES.INC.PLI                                                       *
+ *                                                                     *
+ * Common structure declarations shared across the mezzanix modules.   *
+ * %INCLUDE this member into every compilation unit that touches the   *
+ * collateral master, the tranche / liability stack or the waterfall   *
+ * scratch area.                                                       *
+ *                                                                     *
+ * Monetary values are FIXED DEC(15,2) throughout the deal and the     *
+ * underlying loan tape; the compliance test scratch area uses         *
+ * FIXED DEC(13,4) for ratios and percentages.  These widths were      *
+ * sized for a USD 2 bn deal with an unsigned-cents headroom.          *
+ *********************************************************************/
+
+  /* ---------- collateral asset record (one per CUSIP / LoanX id) -- */
+  DCL 1 ASSET_REC,
+        2 ASSET_ID         CHAR(12),    /* LoanXID                   */
+        2 ISSUER_NAME      CHAR(40),
+        2 INDUSTRY_CODE    CHAR(4),     /* S&P industry              */
+        2 COUNTRY          CHAR(2),
+        2 CURRENCY         CHAR(3),
+        2 PAR_AMT          FIXED DEC(15,2),
+        2 PRINCIPAL_BAL    FIXED DEC(15,2),
+        2 SPREAD_BP        FIXED BIN(31),  /* basis points over idx  */
+        2 FLOOR_BP         FIXED BIN(31),
+        2 MATURITY         CHAR(8),     /* YYYYMMDD                  */
+        2 NEXT_RESET       CHAR(8),
+        2 PRICE            FIXED DEC(7,4),  /* clean, % of par        */
+        2 RATING_SP        CHAR(4),
+        2 RATING_MOODY     CHAR(4),
+        2 IS_DEFAULTED     BIT(1),
+        2 IS_DEFERRING     BIT(1),
+        2 IS_DIP           BIT(1),
+        2 IS_COV_LITE      BIT(1),
+        2 RECOVERY_RATE    FIXED DEC(5,4),  /* expected, S&P table    */
+        2 PURCHASE_DATE    CHAR(8),
+        2 PURCHASE_PRICE   FIXED DEC(7,4);
+
+  /* ---------- liability tranche record ---------------------------- */
+  /* Tranches are kept in priority order: TRANCHE(1) is the senior    */
+  /* AAA, TRANCHE(N) is the equity/subordinated note. Deferred-int    */
+  /* (PIK) tranches set DEFERRABLE='1'B.                              */
+  DCL 1 TRANCHE_REC,
+        2 TR_ID            CHAR(4),     /* A1, A2, B, C, D, SUB       */
+        2 TR_NAME          CHAR(20),
+        2 ORIG_BAL         FIXED DEC(15,2),
+        2 CURR_BAL         FIXED DEC(15,2),
+        2 SPREAD_BP        FIXED BIN(31),
+        2 INDEX_NAME       CHAR(8),     /* SOFR3M, TSFR3M, FIXED      */
+        2 FIXED_RATE       FIXED DEC(7,4),  /* % p.a., when fixed      */
+        2 PIK_BAL          FIXED DEC(15,2),  /* deferred-int balance   */
+        2 DEFERRABLE       BIT(1),
+        2 IS_TURBO         BIT(1),       /* turbo principal?           */
+        2 IS_EQUITY        BIT(1),
+        2 OC_THRESHOLD     FIXED DEC(7,4),  /* %, indenture covenant   */
+        2 IC_THRESHOLD     FIXED DEC(7,4),
+        2 LAST_PAY_DATE    CHAR(8);
+
+  /* ---------- waterfall scratch area ------------------------------ */
+  /* Holds intermediate sub-totals while the interest and principal   */
+  /* waterfalls execute.  Reset at start of every payment date.       */
+  DCL 1 WF_SCRATCH,
+        2 INT_COLLECTIONS  FIXED DEC(15,2),
+        2 PRIN_COLLECTIONS FIXED DEC(15,2),
+        2 RESERVE_BAL      FIXED DEC(15,2),
+        2 SR_FEES_DUE      FIXED DEC(15,2),
+        2 MGR_FEE_SR       FIXED DEC(15,2),
+        2 MGR_FEE_SUB      FIXED DEC(15,2),
+        2 MGR_FEE_INC      FIXED DEC(15,2),  /* incentive             */
+        2 TRUSTEE_FEE      FIXED DEC(15,2),
+        2 INT_AVAIL        FIXED DEC(15,2),
+        2 PRIN_AVAIL       FIXED DEC(15,2),
+        2 OC_BREACH(8)     BIT(1),           /* per-tranche OC fail   */
+        2 IC_BREACH(8)     BIT(1),
+        2 EOD_FLAG         BIT(1);
+
+  /* ---------- payment-date context -------------------------------- */
+  DCL 1 PAY_CTX,
+        2 DEAL_ID          CHAR(8),
+        2 DETERM_DATE      CHAR(8),    /* determination date          */
+        2 PAY_DATE         CHAR(8),    /* payment date                */
+        2 PRIOR_PAY_DATE   CHAR(8),
+        2 PERIOD_DAYS      FIXED BIN(15),
+        2 ACCRUAL_BASIS    CHAR(6),    /* ACT360 / 30E360             */
+        2 LIBOR_RATE       FIXED DEC(7,4),  /* % p.a.                  */
+        2 SOFR_RATE        FIXED DEC(7,4),
+        2 IN_REINVEST      BIT(1),
+        2 REINVEST_END     CHAR(8),
+        2 NON_CALL_END     CHAR(8);
